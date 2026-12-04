@@ -46,7 +46,7 @@ const responseTimeoutMs = Number(
 const responseFile = String(process.env.ORACLE_DRAFT_RESPONSE_FILE || '').trim();
 const captureMetadataFile = String(process.env.REVIEW_GPT_DRAFT_CAPTURE_METADATA_FILE || '').trim();
 const responseMarker = String(process.env.ORACLE_DRAFT_RESPONSE_MARKER || '').trim();
-const minimumMarkedResponseMs = Number(process.env.ORACLE_DRAFT_MINIMUM_MARKED_RESPONSE_MS || 5 * 60 * 1000);
+const minimumMarkedResponseMs = Number(process.env.ORACLE_DRAFT_MINIMUM_MARKED_RESPONSE_MS || 2 * 60 * 1000);
 const shouldSend = /^(1|true|yes|on)$/i.test(String(process.env.ORACLE_DRAFT_SEND || '0'));
 const idleDraftTimeoutMs = Number(process.env.REVIEW_GPT_IDLE_DRAFT_TIMEOUT_MS || 0);
 const baseDraftPrompt = process.env.ORACLE_DRAFT_PROMPT || '';
@@ -1341,7 +1341,7 @@ function markedResponseDurationFailure({
   targetModel,
   responseMarker: requiredMarker,
   responseElapsedMs,
-  minimumResponseMs = 5 * 60 * 1000,
+  minimumResponseMs = 2 * 60 * 1000,
   hasConcreteModelEvidence = false,
 }) {
   if (!requiredMarker || isCurrentSelectionTarget(targetModel) || normalizeModelName(targetModel) === 'gpt6pro' || hasConcreteModelEvidence) {

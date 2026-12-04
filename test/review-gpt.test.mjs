@@ -371,7 +371,7 @@ test('help text explains that wait mode stays attached until completion or timeo
   assert.match(result.stdout, /--artifacts\s+Attach repo artifact context\. Use --no-artifacts for connector-only review context\./);
   assert.match(result.stdout, /--zip\s+Attach the repo ZIP\. Use --no-zip to skip artifacts\./);
   assert.match(result.stdout, /--idle-draft-timeout <string>\s+After this grace period, close an unsent draft tab once it is hidden and inactive \(default: 30m; 0 disables cleanup\)\./);
-  assert.match(result.stdout, /--minimum-marked-response-time <string>\s+Minimum elapsed time for marked responses from other concrete targets without compatible model metadata \(default: 5m; must be positive\)\./);
+  assert.match(result.stdout, /--minimum-marked-response-time <string>\s+Minimum elapsed time for marked responses from other concrete targets without compatible model metadata \(default: 2m; must be positive\)\./);
   assert.match(result.stdout, /--response-marker <string>\s+Only treat a captured response as final when it contains this exact text \(use with --wait\)\./);
   assert.doesNotMatch(result.stdout, /--prompt-only/u);
   assert.match(result.stdout, /skills\s+Sync skill files to agents \(add, list\)/);
@@ -401,7 +401,7 @@ test('delay help is available through the incur subcommand tree', (t) => {
   assert.match(result.stdout, /--model <string>\s+Draft model target\. gpt-6-pro \(default\) and pro target GPT-6 Pro\./);
   assert.match(result.stdout, /The confirmed picker selection is sufficient for GPT-6 Pro\./);
   assert.match(result.stdout, /--thinking <string>\s+Draft thinking target\. Use current for normal Pro runs; xhigh and legacy extended are unsupported and fail closed\./);
-  assert.match(result.stdout, /--minimum-marked-response-time <string>\s+Minimum elapsed time for marked responses from other concrete targets without compatible model metadata \(default: 5m; must be positive\)\./);
+  assert.match(result.stdout, /--minimum-marked-response-time <string>\s+Minimum elapsed time for marked responses from other concrete targets without compatible model metadata \(default: 2m; must be positive\)\./);
   assert.match(result.stdout, /--response-marker <string>\s+Only accept a captured response containing this exact completion marker\./);
 });
 
@@ -1613,13 +1613,13 @@ idle_draft_timeout_ms="5m"
   assert.match(configResult.stdout, /Idle draft cleanup: close hidden, inactive unsent drafts after 300000ms/);
 });
 
-test('marked response minimum defaults to 5m and accepts positive CLI or config overrides', (t) => {
+test('marked response minimum defaults to 2m and accepts positive CLI or config overrides', (t) => {
   const root = createFixtureRepo();
   t.after(() => rmSync(root, { recursive: true, force: true }));
 
   const defaultResult = runCli(root, ['--dry-run', '--wait', '--response-marker', 'REVIEW_COMPLETE']);
   assert.equal(defaultResult.status, 0, defaultResult.stderr);
-  assert.match(defaultResult.stdout, /Minimum marked response time \(except GPT-6 Pro\): 300000ms/);
+  assert.match(defaultResult.stdout, /Minimum marked response time \(except GPT-6 Pro\): 120000ms/);
 
   const cliResult = runCli(root, [
     '--dry-run',
@@ -1638,12 +1638,12 @@ test('marked response minimum defaults to 5m and accepts positive CLI or config 
 package_script="scripts/package-audit-context.sh"
 preset_dir="scripts/chatgpt-review-presets"
 browser_binary_path="scripts/fake-chrome.sh"
-minimum_marked_response_ms="2m"
+minimum_marked_response_ms="45s"
 `,
   );
   const configResult = runCli(root, ['--dry-run', '--wait', '--response-marker', 'REVIEW_COMPLETE']);
   assert.equal(configResult.status, 0, configResult.stderr);
-  assert.match(configResult.stdout, /Minimum marked response time \(except GPT-6 Pro\): 120000ms/);
+  assert.match(configResult.stdout, /Minimum marked response time \(except GPT-6 Pro\): 45000ms/);
 
   const disabledResult = runCli(root, [
     '--dry-run',
@@ -2500,7 +2500,15 @@ test('marked concrete-model reviews use the duration floor only without concrete
       responseMarker: 'REVIEW_COMPLETE',
       responseElapsedMs: 37_000,
     }),
-    /37s, below the 5m minimum.*without compatible response-model metadata.*untrusted and was not attested/u,
+    /37s, below the 2m minimum.*without compatible response-model metadata.*untrusted and was not attested/u,
+  );
+  assert.equal(
+    markedResponseDurationFailure({
+      targetModel: 'gpt-5.6-sol',
+      responseMarker: 'REVIEW_COMPLETE',
+      responseElapsedMs: 2 * 60 * 1000,
+    }),
+    '',
   );
   assert.equal(
     markedResponseDurationFailure({
@@ -2515,8 +2523,8 @@ test('marked concrete-model reviews use the duration floor only without concrete
     markedResponseDurationFailure({
       targetModel: 'gpt-5.6-sol',
       responseMarker: 'REVIEW_COMPLETE',
-      responseElapsedMs: 2 * 60 * 1000,
-      minimumResponseMs: 2 * 60 * 1000,
+      responseElapsedMs: 60 * 1000,
+      minimumResponseMs: 60 * 1000,
     }),
     '',
   );
@@ -2525,9 +2533,9 @@ test('marked concrete-model reviews use the duration floor only without concrete
       targetModel: 'gpt-5.6-sol',
       responseMarker: 'REVIEW_COMPLETE',
       responseElapsedMs: 37_000,
-      minimumResponseMs: 2 * 60 * 1000,
+      minimumResponseMs: 60 * 1000,
     }),
-    /37s, below the 2m minimum.*untrusted and was not attested/u,
+    /37s, below the 1m minimum.*untrusted and was not attested/u,
   );
   assert.match(
     markedResponseDurationFailure({

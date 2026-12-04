@@ -52,7 +52,7 @@ printf '{"headRefOid":"%s","url":"https://github.com/example/companion/pull/7","
 `, { mode: 0o755 });
   git(root, 'init', '-q');
   git(root, 'config', 'user.name', 'Fixture Agent');
-  git(root, 'config', 'user.email', 'fixture@example.invalid');
+  git(root, 'config', 'user.email', 'fixture-agent@users.noreply.github.com');
   git(root, 'remote', 'add', 'origin', 'https://github.com/example/companion.git');
   git(root, 'add', '.');
   git(root, 'commit', '-qm', 'test fixture');

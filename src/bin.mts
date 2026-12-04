@@ -46,7 +46,7 @@ const cli = Cli.create('cobuild-review-gpt', {
     waitTimeout: z.string().optional().describe('Response wait timeout; also caps accepted-send URL settling (for example 90s, 10m, 1h2m).'),
     timeout: z.string().optional().describe('Overall browser automation timeout (for example 90s, 10m, 1h2m).'),
     idleDraftTimeout: z.string().optional().describe('After this grace period, close an unsent draft tab once it is hidden and inactive (default: 30m; 0 disables cleanup).'),
-    minimumMarkedResponseTime: z.string().optional().describe('Minimum elapsed time for marked responses from other concrete targets without compatible model metadata (default: 5m; must be positive).'),
+    minimumMarkedResponseTime: z.string().optional().describe('Minimum elapsed time for marked responses from other concrete targets without compatible model metadata (default: 2m; must be positive).'),
     responseFile: z.string().optional().describe('Write the captured assistant response to a file when --wait is used.'),
     responseMarker: z.string().optional().describe('Only treat a captured response as final when it contains this exact text (use with --wait).'),
     browserPath: z.string().optional().describe('Override the Chromium-compatible browser binary for this run.'),
