@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.5.159] - 2026-12-04
+
+### Fixed
+- lower default minimum marked response time to 2m (#26)
+
 ## [0.5.158] - 2026-11-18
 
 ### Fixed
