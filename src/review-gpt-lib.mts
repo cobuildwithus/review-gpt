@@ -12,7 +12,7 @@ import { CdpClient } from './chatgpt-thread-lib.mjs';
 
 const DEFAULT_WAIT_RESPONSE_TIMEOUT_MS = '7200000';
 const DEFAULT_IDLE_DRAFT_TIMEOUT_MS = '1800000';
-const DEFAULT_MINIMUM_MARKED_RESPONSE_MS = '300000';
+const DEFAULT_MINIMUM_MARKED_RESPONSE_MS = '120000';
 
 export type CliOptions = {
   appConnector?: string | undefined;
